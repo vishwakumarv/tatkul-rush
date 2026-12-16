@@ -1,0 +1,92 @@
+/* White page, blue buttons. Red = problem, Green = fix. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f8fafc;
+  color: #111827;
+}
+
+.page { display: flex; min-height: 100vh; }
+
+/* Left menu */
+.sidebar {
+  width: 210px;
+  background: white;
+  border-right: 1px solid #e5e7eb;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sidebar h1 { font-size: 22px; }
+.subtitle { color: #6b7280; font-size: 13px; margin-bottom: 10px; }
+
+.tab {
+  text-align: left;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.tab:hover { background: #f1f5f9; }
+.tab.active { background: #2563eb; color: white; }
+
+/* Dot colours: blue = normal, orange = slow, purple = bot */
+.legend {
+  margin-top: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.dot.normal { background: #2563eb; }
+.dot.slow { background: #f59e0b; }
+.dot.bot { background: #9333ea; }
+
+/* Main area */
+.main { flex: 1; padding: 14px 18px; }
+
+.top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.top h2 { margin-left: auto; font-size: 20px; }
+
+.btn {
+  padding: 8px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.btn.blue { background: #2563eb; border-color: #2563eb; color: white; }
+
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.panel { background: white; border-radius: 10px; padding: 10px; }
+.panel.before { border: 2px solid #ff2d55; }
+.panel.after { border: 2px solid #00c853; }
+
+.panel-title { color: white; font-weight: bold; padding: 6px 10px; border-radius: 6px; margin-bottom: 10px; }
+.before .panel-title { background: #ff2d55; }
+.after .panel-title { background: #00c853; }
+
+canvas { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; display: block; }
+
+.stat { font-size: 20px; font-weight: bold; margin-top: 10px; min-height: 26px; }
+.before .stat { color: #ff2d55; }
+.after .stat { color: #00b248; }
+
+.takeaway {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: white;
+  border-left: 4px solid #2563eb;
+  font-size: 16px;
+  font-weight: bold;
+}
