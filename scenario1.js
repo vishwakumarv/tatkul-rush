@@ -6,7 +6,7 @@
 
 var scenario1 = {
   title: "1. Site Freeze",
-  takeaway: "Don't let everyone hit the database at once. Hold them in a waiting room and let a few in at a time."
+  //takeaway: "Don't let everyone hit the database at once. Hold them in a waiting room and let a few in at a time."
 };
 
 scenario1.start = function () {
@@ -65,7 +65,7 @@ scenario1.updateAfter = function (dt) {
       dot.x = dot.x + dot.speed * dt;
       if (dot.x >= dot.waitX) dot.state = "waiting";
     } else if (dot.state === "admitted") {
-      dot.x = dot.x + 120 * dt;
+      dot.x = dot.x + 500 * dt;
       inBooking = inBooking + 1;
       if (dot.x >= 480) dot.state = "done";
     }

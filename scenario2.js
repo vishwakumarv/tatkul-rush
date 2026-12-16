@@ -10,8 +10,8 @@ var scenario2 = {
 };
 
 scenario2.start = function () {
-  scenario2.startRace();
-  scenario2.startLottery();
+  scenario2.startRace(); //before
+  scenario2.startLottery(); //after
 };
 
 // 10 dots, one per lane. 3 seats to win.
@@ -39,7 +39,6 @@ scenario2.startLottery = function () {
   scenario2.moveDotsRandomly();
 };
 
-// Put every lottery dot at a random spot inside the pool
 scenario2.moveDotsRandomly = function () {
   for (var i = 0; i < scenario2.lotteryDots.length; i++) {
     scenario2.lotteryDots[i].x = random(40, 230);
