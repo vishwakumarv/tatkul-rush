@@ -26,3 +26,4 @@ Plain HTML + CSS + JavaScript. No install, no server.
 - `update(dt)` : move the dots a little (dt = seconds since last frame)
 - `draw(before, after)` : paint the left (BEFORE) and right (AFTER) canvases
 # tatkul-rush
+# tatkul-rush
