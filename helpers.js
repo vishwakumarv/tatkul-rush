@@ -1,8 +1,3 @@
-/*
- * helpers.js
- * Small tools used by every scenario: colours, dots, and simple drawing.
- */
-
 var COLORS = {
   normal: "#2563eb",   // blue   = normal user
   slow: "#f59e0b",     // orange = slow user
