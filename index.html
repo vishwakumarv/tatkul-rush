@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tatkal Rush Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+
+    <!-- Left menu -->
+    <aside class="sidebar">
+      <h1>Tatkal Rush</h1>
+      <p class="subtitle">Why 10:00 AM breaks</p>
+
+      <button class="tab" onclick="loadScenario(0)">1. Site Freeze</button>
+      <button class="tab" onclick="loadScenario(1)">2. Fairness</button>
+      <button class="tab" onclick="loadScenario(2)">3. Bots</button>
+      <button class="tab" onclick="loadScenario(3)">4. Forged Pass</button>
+      <button class="tab" onclick="loadScenario(4)">5. Double Booking</button>
+
+      <div class="legend">
+        <div><span class="dot normal"></span> Normal user</div>
+        <div><span class="dot slow"></span> Slow user</div>
+        <div><span class="dot bot"></span> Bot</div>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main">
+      <div class="top">
+        <button id="playButton" class="btn blue" onclick="togglePlay()">Pause</button>
+        <button class="btn" onclick="restart()">Restart</button>
+        <h2 id="heading"></h2>
+      </div>
+
+      <div class="panels">
+        <div class="panel before">
+          <div class="panel-title">BEFORE (the problem)</div>
+          <canvas id="beforeCanvas" width="520" height="330"></canvas>
+          <div id="beforeStat" class="stat"></div>
+        </div>
+
+        <div class="panel after">
+          <div class="panel-title">AFTER (the fix)</div>
+          <canvas id="afterCanvas" width="520" height="330"></canvas>
+          <div id="afterStat" class="stat"></div>
+        </div>
+      </div>
+
+      <p id="takeaway" class="takeaway"></p>
+    </main>
+  </div>
+
+  <script src="helpers.js"></script>
+  <script src="scenario1.js"></script>
+  <script src="scenario2.js"></script>
+  <script src="scenario3.js"></script>
+  <script src="scenario4.js"></script>
+  <script src="scenario5.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
