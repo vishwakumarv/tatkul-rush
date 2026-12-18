@@ -1,28 +1,37 @@
 /*
- * Scenario 4: Forged Pass
- * Problem: cheaters (purple) make fake queue passes and jump the line.
- * Fix:     every real pass is signed with a secret key. Fake ones are sent back (401).
+ * Scenario 4: Signed Timing Token
+ * Problem: fast bots book before slower real users.
+ * Fix:     a signed admission time is checked before booking.
  */
 
 var scenario4 = {
-  title: "4. Forged Pass",
-  takeaway: "Sign every pass with a secret key. A fake pass fails the check and is sent back."
+  title: "4. Signed Timing Token",
+  takeaway: "The token carries a signed time. A booking that is too fast is rejected, and the time can't be faked."
 };
 
 scenario4.start = function () {
   scenario4.beforeDots = scenario4.makeDots();
   scenario4.afterDots = scenario4.makeDots();
   scenario4.time = 0;
-  scenario4.fakeIn = 0;
-  scenario4.fakeBlocked = 0;
+  scenario4.botSeats = 0;
+  scenario4.botsRejected = 0;
+  scenario4.seatsLeft = 10;
 };
 
-// 8 dots in a column. Purple (bot) dots carry a fake pass.
 scenario4.makeDots = function () {
-  var types = ["normal", "bot", "normal", "bot", "slow", "bot", "normal", "bot"];
+  var types = ["bot", "normal", "bot", "slow", "normal", "bot", "slow", "normal", "bot", "normal"];
   var dots = [];
   for (var i = 0; i < types.length; i++) {
-    dots.push(makeDot(types[i], random(15, 60), 40 + i * 30));
+    var dot = makeDot(types[i], 15, 40 + i * 26);
+    if (dot.type === "bot") dot.speed = 200;
+    if (dot.type === "normal") dot.speed = 100;
+    if (dot.type === "slow") dot.speed = 40;
+    dot.elapsed = 0;
+    dot.checked = false;
+    dot.accepted = false;
+    dot.rejected = false;
+    dot.rejectionCounted = false;
+    dots.push(dot);
   }
   return dots;
 };
@@ -31,53 +40,94 @@ scenario4.update = function (dt) {
   scenario4.time = scenario4.time + dt;
   scenario4.updateBefore(dt);
   scenario4.updateAfter(dt);
-  scenario4.beforeStat = "Fake passes that got in: " + scenario4.fakeIn;
-  scenario4.afterStat = "Fake passes blocked: " + scenario4.fakeBlocked;
-  if (scenario4.time > 10) scenario4.start();
+  scenario4.beforeStat = "Seats taken by bots: " + scenario4.botSeats + " / 10";
+  scenario4.afterStat = "Bots rejected: " + scenario4.botsRejected;
+  if (scenario4.time > 12) scenario4.start();
 };
 
-// BEFORE: nobody checks the pass, so everyone gets in
 scenario4.updateBefore = function (dt) {
   for (var i = 0; i < scenario4.beforeDots.length; i++) {
     var dot = scenario4.beforeDots[i];
     if (dot.done) continue;
     dot.x = dot.x + dot.speed * dt;
-    if (dot.x >= 440) {
+    if (dot.x >= 430) {
       dot.done = true;
-      if (dot.type === "bot") scenario4.fakeIn = scenario4.fakeIn + 1;
+      if (scenario4.seatsLeft > 0) {
+        scenario4.seatsLeft = scenario4.seatsLeft - 1;
+        if (dot.type === "bot") scenario4.botSeats = scenario4.botSeats + 1;
+      }
     }
   }
 };
 
-// AFTER: at the lock (x = 230), a fake pass is sent back to the start
 scenario4.updateAfter = function (dt) {
   for (var i = 0; i < scenario4.afterDots.length; i++) {
     var dot = scenario4.afterDots[i];
     if (dot.done) continue;
 
-    if (dot.bounced) {
-      dot.x = Math.max(30, dot.x - 150 * dt);
+    if (dot.rejected) {
+      dot.x = dot.x - 150 * dt;
+      if (dot.x <= 15) {
+        dot.x = 15;
+        dot.rejected = false;
+        dot.checked = false;
+        dot.accepted = false;
+        dot.elapsed = 0;
+      }
       continue;
     }
+
+    dot.elapsed = dot.elapsed + dt;
     dot.x = dot.x + dot.speed * dt;
-    if (dot.type === "bot" && dot.x >= 230) {
-      dot.bounced = true;
-      scenario4.fakeBlocked = scenario4.fakeBlocked + 1;
-    } else if (dot.x >= 480) {
+
+    if (!dot.checked && dot.x >= 350) {
+      dot.checked = true;
+      if (dot.elapsed < 3) {
+        dot.rejected = true;
+        if (!dot.rejectionCounted) {
+          dot.rejectionCounted = true;
+          scenario4.botsRejected = scenario4.botsRejected + 1;
+        }
+      } else {
+        dot.accepted = true;
+      }
+    } else if (dot.accepted && dot.x >= 430) {
       dot.done = true;
     }
   }
 };
 
 scenario4.draw = function (before, after) {
-  drawBox(before, 400, 20, 100, 290, "Booking Gate", COLORS.red);
+  drawBox(before, 430, 20, 80, 290, "Payment Page", COLORS.red);
   drawDots(before, scenario4.beforeDots);
 
-  drawBox(after, 200, 20, 60, 290, "Lock", COLORS.green);
-  drawBox(after, 400, 20, 100, 290, "Booking Gate", COLORS.green);
-  drawDots(after, scenario4.afterDots);
+  drawBox(after, 310, 20, 80, 290, "Server", COLORS.green);
+  drawBox(after, 430, 20, 80, 290, "Payment Page", COLORS.green);
+
   for (var i = 0; i < scenario4.afterDots.length; i++) {
     var dot = scenario4.afterDots[i];
-    if (dot.bounced) drawText(after, "401", dot.x, dot.y - 12, COLORS.red, 12);
+    if (dot.done) continue;
+
+    if (dot.rejected) {
+      after.beginPath();
+      after.arc(dot.x, dot.y, 6, 0, Math.PI * 2);
+      after.fillStyle = COLORS.red;
+      after.fill();
+      drawCross(after, dot.x, dot.y);
+      drawText(after, "401 too fast", dot.x, dot.y - 14, COLORS.red, 11);
+    } else {
+      if (dot.accepted) {
+        after.beginPath();
+        after.arc(dot.x, dot.y, 6, 0, Math.PI * 2);
+        after.fillStyle = COLORS.green;
+        after.fill();
+      } else {
+        after.beginPath();
+        after.arc(dot.x, dot.y, 6, 0, Math.PI * 2);
+        after.fillStyle = COLORS[dot.type];
+        after.fill();
+      }
+      drawText(after, dot.elapsed.toFixed(1) + "s", dot.x, dot.y - 12, COLORS.text, 11);
+    }
   }
 };
