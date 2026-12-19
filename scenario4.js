@@ -50,7 +50,7 @@ scenario4.updateBefore = function (dt) {
     var dot = scenario4.beforeDots[i];
     if (dot.done) continue;
     dot.x = dot.x + dot.speed * dt;
-    if (dot.x >= 430) {
+    if (dot.x >= 410) {
       dot.done = true;
       if (scenario4.seatsLeft > 0) {
         scenario4.seatsLeft = scenario4.seatsLeft - 1;
@@ -91,18 +91,18 @@ scenario4.updateAfter = function (dt) {
       } else {
         dot.accepted = true;
       }
-    } else if (dot.accepted && dot.x >= 430) {
+    } else if (dot.accepted && dot.x >= 510) {
       dot.done = true;
     }
   }
 };
 
 scenario4.draw = function (before, after) {
-  drawBox(before, 430, 20, 80, 290, "Payment Page", COLORS.red);
+  drawBox(before, 410, 20, 100, 290, "Payment Page", COLORS.red);
   drawDots(before, scenario4.beforeDots);
 
   drawBox(after, 310, 20, 80, 290, "Server", COLORS.green);
-  drawBox(after, 430, 20, 80, 290, "Payment Page", COLORS.green);
+  drawBox(after, 410, 20, 100, 290, "Payment Page", COLORS.green);
 
   for (var i = 0; i < scenario4.afterDots.length; i++) {
     var dot = scenario4.afterDots[i];
